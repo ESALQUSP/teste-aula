@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste GitHub Pages: JavaScript e Python</title>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
+  <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
+    h1 { font-size: 1.5rem; }
+    section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+    input { width: 100%; padding: .5rem; font-size: 1rem; box-sizing: border-box; }
+    button { margin-top: .75rem; padding: .5rem 1rem; font-size: 1rem; cursor: pointer; }
+    .out { margin-top: .75rem; font-family: ui-monospace, monospace; white-space: pre-wrap; }
+    .status { font-size: .9rem; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Teste: média e desvio-padrão</h1>
+  <p>Digite números separados por vírgula. A mesma conta é feita em JavaScript e em Python, os dois rodando no seu navegador.</p>
+  <input id="dados" value="4.2, 5.1, 3.8, 6.0, 5.5, 4.9">
+
+  <section>
+    <h2>1. JavaScript</h2>
+    <button id="btn-js">Calcular com JavaScript</button>
+    <div id="out-js" class="out"></div>
+  </section>
+
+  <section>
+    <h2>2. Python (NumPy via PyScript)</h2>
+    <p id="status-py" class="status">Carregando Python... (a primeira vez leva alguns segundos)</p>
+    <button id="btn-py" disabled>Calcular com Python</button>
+    <div id="out-py" class="out"></div>
+  </section>
+
+  <script>
+    document.getElementById("btn-js").addEventListener("click", () => {
+      const x = document.getElementById("dados").value.split(",").map(Number).filter(v => !isNaN(v));
+      const n = x.length;
+      const media = x.reduce((a, b) => a + b, 0) / n;
+      const s = Math.sqrt(x.reduce((a, b) => a + (b - media) ** 2, 0) / (n - 1));
+      document.getElementById("out-js").textContent =
+        `n = ${n}\nmédia = ${media.toFixed(4)}\ndesvio-padrão (n-1) = ${s.toFixed(4)}`;
+    });
+  </script>
+
+  <script type="py" config='{"packages": ["numpy"]}'>
+import numpy as np
+import sys
+from pyscript import document, when
+
+document.querySelector("#status-py").innerText = f"Python {sys.version.split()[0]} e NumPy {np.__version__} prontos."
+document.querySelector("#btn-py").disabled = False
+
+@when("click", "#btn-py")
+def calcular(event):
+    texto = document.querySelector("#dados").value
+    x = np.array([float(v) for v in texto.split(",") if v.strip()])
+    document.querySelector("#out-py").innerText = (
+        f"n = {x.size}\n"
+        f"média = {x.mean():.4f}\n"
+        f"desvio-padrão (n-1) = {x.std(ddof=1):.4f}"
+    )
+  </script>
+</body>
+</html>
